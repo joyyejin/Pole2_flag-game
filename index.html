@@ -520,6 +520,9 @@ document.addEventListener('submit',e=>{
 });
 /* ====== 순위판 · 대기실 · 운영진 화면 ====== */
 const CFG=window.POLE2_CONFIG||{}, LIVE=!!(CFG.url&&CFG.key);
+/* config.js 의 url 에 /rest/v1 같은 꼬리가 붙어 있어도 프로젝트 주소만 꺼내 써요 */
+const BASE=(()=>{const u=String(CFG.url||'').trim();try{return new URL(/^https?:\/\//.test(u)?u:'https://'+u).origin}catch(e){return u.replace(/\/+$/,'')}})();
+const KEY_=String(CFG.key||'').trim();
 document.body.classList.toggle('live',false);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=sec=>{sec=Math.max(0,Math.floor(sec||0));const h=Math.floor(sec/3600),m=Math.floor(sec/60)%60,s=sec%60;return (h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(s).padStart(2,'0')};
@@ -552,11 +555,15 @@ const DEMO={
 };
 async function rpc(fn,args={}){
   if(!LIVE)return DEMO[fn](args);
-  const h={'Content-Type':'application/json',apikey:CFG.key};
-  if(CFG.key.startsWith('eyJ'))h.Authorization='Bearer '+CFG.key;
-  const r=await fetch(CFG.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args)});
+  const h={'Content-Type':'application/json',apikey:KEY_};
+  if(KEY_.startsWith('eyJ'))h.Authorization='Bearer '+KEY_;
+  let r;try{r=await fetch(BASE+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args)})}catch(e){throw new Error('서버에 연결하지 못했어요. 인터넷 연결과 config.js의 url을 확인해 주세요')}
   const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
-  if(!r.ok)throw new Error((j&&j.message)||'서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요');
+  if(!r.ok){const m=(j&&(j.message||j.msg||j.error))||'';
+    if(/Invalid path|not found/i.test(m)&&!/function/i.test(m))throw new Error('config.js의 url이 맞지 않아요. https://○○○.supabase.co 형태인지 확인해 주세요');
+    if(/Could not find the function|PGRST202/i.test(m+(j&&j.code||'')))throw new Error('Supabase에 setup.sql이 아직 실행되지 않았어요. SQL Editor에서 Run 해 주세요');
+    if(/Invalid API key|No API key|apikey/i.test(m)||r.status===401)throw new Error('config.js의 key가 맞지 않아요. Publishable key를 다시 복사해 주세요');
+    throw new Error(m||'서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요')}
   return j;
 }
 
