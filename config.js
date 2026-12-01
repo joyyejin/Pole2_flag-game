@@ -7,6 +7,6 @@
 // ※ secret key / service_role key 는 절대 넣지 마세요.
 // ─────────────────────────────────────────────────────────────
 window.POLE2_CONFIG = {
-  url: '',
-  key: ''
+  url: 'https://wgsujinxyqwxcssfwnmi.supabase.co/rest/v1/',
+  key: 'sb_publishable_JNaD34H0WAd77fSravcRkg_yFizwmp9'
 };
