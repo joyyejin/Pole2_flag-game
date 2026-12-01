@@ -135,16 +135,66 @@ a.comm:active{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--violet)}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:8px 14px;font-size:14px;z-index:20;display:none}
 .toast.on{display:block}
 .confetti{pointer-events:none;position:fixed;inset:0;z-index:15}
+[hidden]{display:none!important}
+.sr{position:absolute;left:-9999px}
+.timer{margin-left:8px;font:700 15px var(--px);background:var(--ink);color:var(--card);padding:4px 8px}
+.timer.fin{background:var(--yellow);color:#17092E}
+.live [data-reset]{display:none!important}
+.lobby{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);background:var(--card);z-index:8;overflow:auto;
+border-inline:3px solid var(--line);display:grid;place-items:center;padding:24px 22px calc(24px + env(safe-area-inset-bottom))}
+.lob{width:100%;text-align:center}
+.lob h2{font-size:26px;margin:14px 0 6px;line-height:1.2}
+.lob p{color:var(--muted);margin:0 0 18px}
+.lob .cnt{font-size:18px;margin:6px 0 16px}.lob .cnt b{font:700 40px var(--px);color:var(--violet);margin-right:4px}
+.lob .demo{margin-top:18px;border:2px dashed var(--line);padding:10px}
+.bob{animation:bob 1.2s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.result{border:3px solid var(--line);background:var(--yellow);color:#17092E;padding:12px;margin:6px 0 4px;font-size:18px;font-weight:700}
+.result b{font:700 30px var(--px)}
+.admin{min-height:100dvh;background:var(--card)}
+.adm{max-width:1000px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) max(4vw,16px) 40px}
+.adm.narrow{max-width:420px;text-align:center;padding-top:12vh}
+.adm h1{margin:0;font-size:clamp(22px,3vw,32px);line-height:1.1}
+.ah{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ah small{color:var(--muted)}
+.state{margin-left:auto;border:3px solid var(--line);padding:6px 12px;font-weight:700}
+.state.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.kp div{background:var(--soft);padding:12px 14px}.kp small{display:block;color:var(--muted)}
+.kp b{font:700 clamp(28px,5vw,52px)/1.1 var(--px);white-space:nowrap}
+.acts{display:grid;grid-template-columns:2fr 1fr;gap:10px}.acts .btn{margin:0}
+.board{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.board li{display:grid;grid-template-columns:3em minmax(0,1.3fr) minmax(0,1.6fr) 5.5em;align-items:center;gap:12px;border:3px solid var(--line);padding:10px 12px;font-size:clamp(16px,2vw,22px)}
+.board .rk{font:700 1.3em var(--px);text-align:center}
+.board .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .pg{display:flex;align-items:center;gap:8px}.board .pg i{flex:1;height:14px;background:var(--soft)}.board .pg i b{display:block;height:100%;background:var(--violet)}
+.board .pg em{font:700 .8em var(--px);font-style:normal;white-space:nowrap}
+.board .tm{text-align:right;font:700 1em var(--px);white-space:nowrap}
+.board li.done .tm{color:var(--ok)}
+.board li.top1{background:var(--yellow);color:#17092E}.board li.top1 .tm{color:#17092E}
+.board li.top2,.board li.top3{box-shadow:5px 5px 0 var(--violet)}
+.modes{display:grid;grid-template-columns:1fr 1fr;border:3px solid var(--line);margin:18px 0 4px}
+.modes button{background:var(--card);border:0;padding:12px;min-height:64px;font-weight:700;font-size:18px;display:grid;gap:2px}
+.modes button+button{border-left:3px solid var(--line)}
+.modes button small{font-weight:400;font-size:13px;color:var(--muted)}
+.modes button[aria-pressed=true]{background:var(--violet);color:#fff}.modes button[aria-pressed=true] small{color:#e6dbff}
+.modes button[data-arm]{background:var(--yellow);color:#17092E}
+.empty{margin-top:14px;border:3px dashed var(--line);padding:24px;text-align:center;color:var(--muted)}
+.linkbtn{background:none;border:0;text-decoration:underline;color:var(--muted);min-height:44px}
+.adm a{color:var(--violet)}
+@media(max-width:600px){.acts{grid-template-columns:1fr}.board li{grid-template-columns:2.2em minmax(0,1fr) 4.6em;gap:8px}.board .pg{grid-column:2/4;grid-row:2}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media(max-width:380px){.final .big{font-size:24px}.stats b{font-size:18px}}
 </style>
 </head>
 <body>
 <div class="app">
+  <div class="lobby" id="lobby" hidden></div>
   <header>
     <svg class="px" width="40" height="40" viewBox="0 0 16 16" aria-hidden="true" id="logo"></svg>
     <div><h1>깃발 원정대</h1><small>POLE2 · TWO FLAGS</small></div>
     <div class="count" id="count">0<span>/12</span></div>
+    <span class="timer" id="timer" hidden aria-label="경과 시간"></span>
     <button type="button" class="mini" data-reset>처음부터</button>
   </header>
   <div class="bar" aria-hidden="true">[<div class="cells" id="cells"></div>]</div>
@@ -181,9 +231,11 @@ a.comm:active{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--violet)}
   </nav>
 </div>
 
+<div class="admin" id="admin" hidden></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="s-title"><div class="panel" id="panel" style="position:relative"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="config.js"></script>
 <script>
 {
 /* ====== 여기만 고치면 돼요: 지역·깃발·힌트·최종 암호·공동체 정보 ====== */
@@ -277,8 +329,10 @@ const PICS={
 };
 const pic=id=>PHOTO_URL[id]?`<img src="${PHOTO_URL[id]}" alt="">`:`<svg class="px pic" viewBox="0 0 30 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${PICS[id]()}</svg>`;
 
-const KEY='pole2-flag-v1';
-let S={solved:{},photos:{},tries:{},failed:{},done:false};
+/* 게임 방식은 운영진 화면에서 정해요: 자유 모드(기본) / 순위 대회 */
+let RACE=false;
+let KEY='pole2-flag-v1';
+let S={solved:{},photos:{},tries:{},failed:{},done:false,round:null,name:'',joined:false,result:null,synced:0};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
 let region='sb', view='map';
@@ -362,6 +416,7 @@ function renderFinal(){
     const {counts,top}=winners();
     el.innerHTML=`<svg class="px" width="96" height="64" viewBox="0 0 24 16" aria-hidden="true"><g>${flag('#410A85')}</g><g transform="translate(9 0)">${flag('#FFD23F')}</g></svg>
       <div class="big">두 깃발이 세워졌어요!</div>
+      ${S.result?`<div class="result"><b>${S.result.rank}등</b>으로 도착! · 기록 ${fmt(S.result.seconds)}</div>`:(S.joined?'<p>기록을 보내는 중이에요…</p>':'')}
       <p>${top.length>1?'여러 지역에서 똑같이 많이 풀었어요. 가까운 공동체들을 소개할게요.':`${top[0].r.name}에서 가장 많은 깃발을 찾았어요. 당신과 가까운 공동체는…`}</p>
       ${top.map(({r})=>card(r)).join('')}
       ${top.length<REGIONS.length?`<button type="button" class="btn ghost" data-others>${showAll?'다른 공동체 접기':'다른 공동체 보기'}</button>
@@ -409,6 +464,7 @@ function answer(i){
     $('qmsg').className='msg ok';$('qmsg').textContent='정답! 깃발을 세웠어요.';
     $('reward').innerHTML=reward(f);burst(R(f.r).color);renderAll();
     if(solvedN()===FINAL.need&&!S.done)toast('최종 암호가 열렸어요!');
+    syncSolve();
   }else{
     btn.classList.add('wrong');btn.disabled=true;
     S.tries[id]=(S.tries[id]||0)+1;
@@ -448,7 +504,7 @@ document.addEventListener('click',e=>{
   else if('close' in t.dataset)closeSheet();
   else if('others' in t.dataset){showAll=!showAll;renderFinal()}
   else if('reset' in t.dataset){
-    if(t.dataset.arm){S={solved:{},photos:{},tries:{},failed:{},done:false};showAll=false;save();closeSheet();renderAll();go('map');toast('처음부터 새로 시작해요');
+    if(t.dataset.arm){resetLocal(true);save();closeSheet();renderAll();go('map');toast('처음부터 새로 시작해요');
       document.querySelectorAll('[data-reset]').forEach(x=>{if(x.dataset.arm){delete x.dataset.arm;x.textContent=x.dataset.label}})}
     else{t.dataset.label=t.textContent;t.dataset.arm=1;t.textContent=t.classList.contains('mini')?'한 번 더!':'한 번 더 누르면 기록이 모두 지워져요';
       setTimeout(()=>{if(t.dataset.arm){delete t.dataset.arm;t.textContent=t.dataset.label}},4000)}
@@ -459,10 +515,174 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 document.addEventListener('submit',e=>{
   if(e.target.id!=='ff')return;e.preventDefault();
   const v=$('ans').value.toLowerCase().replace(/[\s\-_.]/g,'');
-  if(FINAL.answers.includes(v)){S.done=true;save();burst('#410A85');renderFinal()}
+  if(FINAL.answers.includes(v)){S.done=true;save();burst('#410A85');renderFinal();sendFinish()}
   else{$('fmsg').className='msg bad';$('fmsg').textContent=v?'아직 아니에요. 힌트를 더 모아 볼까요?':'정답을 입력해 주세요';}
 });
-renderAll();
+/* ====== 순위판 · 대기실 · 운영진 화면 ====== */
+const CFG=window.POLE2_CONFIG||{}, LIVE=!!(CFG.url&&CFG.key);
+document.body.classList.toggle('live',false);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=sec=>{sec=Math.max(0,Math.floor(sec||0));const h=Math.floor(sec/3600),m=Math.floor(sec/60)%60,s=sec%60;return (h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(s).padStart(2,'0')};
+let TOKEN=null;try{TOKEN=localStorage.getItem('pole2-token')}catch(e){}
+if(!TOKEN){TOKEN=(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)}));try{localStorage.setItem('pole2-token',TOKEN)}catch(e){}}
+
+/* 연습 모드: Supabase 없이 이 브라우저 안에서만 돌아가는 가짜 서버 (운영진 비밀번호 0000) */
+const DK='pole2-demo-server', iso=()=>new Date().toISOString();
+const dget=()=>{let d=null;try{d=JSON.parse(localStorage.getItem(DK))}catch(e){}d=d||{round:1,status:'waiting',started_at:null,players:[]};d.mode=d.mode||'free';return d};
+const dput=d=>{try{localStorage.setItem(DK,JSON.stringify(d))}catch(e){}};
+const mine=(d,t)=>d.players.find(x=>x.round===d.round&&x.token===t);
+const pinOk=p=>p==='0000';
+const DEMO={
+  fg_state(){const d=dget();return{mode:d.mode,round:d.round,status:d.status,started_at:d.started_at,now:iso(),players:d.players.filter(p=>p.round===d.round).length}},
+  fg_join({p_token,p_name}){const n=String(p_name||'').trim().slice(0,20);if(!n)throw new Error('이름을 입력해 주세요');const d=dget(),p=mine(d,p_token);
+    if(p)p.name=n;else d.players.push({round:d.round,token:p_token,name:n,solved:0,last_solve_at:null,finished_at:null,created_at:iso()});dput(d);return DEMO.fg_state()},
+  fg_solve({p_token,p_solved}){const d=dget(),p=mine(d,p_token),v=Math.min(Math.max(p_solved|0,0),12);
+    if(d.status==='playing'&&p&&!p.finished_at&&v>p.solved){p.solved=v;p.last_solve_at=iso();dput(d)}return null},
+  fg_finish({p_token}){const d=dget(),p=mine(d,p_token);if(d.status!=='playing'||!p)return{ok:false};p.finished_at=p.finished_at||iso();dput(d);
+    return{ok:true,rank:d.players.filter(x=>x.round===d.round&&x.finished_at&&x.finished_at<p.finished_at).length+1,seconds:(Date.parse(p.finished_at)-Date.parse(d.started_at))/1000}},
+  fg_admin_ok({p_pin}){return pinOk(p_pin)},
+  fg_admin_start({p_pin}){if(!pinOk(p_pin))throw new Error('비밀번호가 맞지 않아요');const d=dget();if(d.status==='waiting'){d.status='playing';d.started_at=iso();dput(d)}return DEMO.fg_state()},
+  fg_admin_reset({p_pin}){if(!pinOk(p_pin))throw new Error('비밀번호가 맞지 않아요');const d=dget();d.round++;d.status='waiting';d.started_at=null;dput(d);return DEMO.fg_state()},
+  fg_admin_mode({p_pin,p_mode}){if(!pinOk(p_pin))throw new Error('비밀번호가 맞지 않아요');const d=dget();if(p_mode==='race'&&d.mode!=='race')d.round++;d.mode=p_mode;d.status='waiting';d.started_at=null;dput(d);return DEMO.fg_state()},
+  fg_admin_board({p_pin}){if(!pinOk(p_pin))throw new Error('비밀번호가 맞지 않아요');const d=dget();
+    const list=d.players.filter(p=>p.round===d.round).map(p=>({name:p.name,solved:p.solved,last_solve_at:p.last_solve_at,finished_at:p.finished_at,
+      seconds:p.finished_at?(Date.parse(p.finished_at)-Date.parse(d.started_at))/1000:null,c:p.created_at}))
+      .sort((a,b)=>(!!b.finished_at-!!a.finished_at)||(a.finished_at||'').localeCompare(b.finished_at||'')||(b.solved-a.solved)||(a.last_solve_at||'~').localeCompare(b.last_solve_at||'~')||a.c.localeCompare(b.c));
+    return{state:DEMO.fg_state(),players:list}}
+};
+async function rpc(fn,args={}){
+  if(!LIVE)return DEMO[fn](args);
+  const h={'Content-Type':'application/json',apikey:CFG.key};
+  if(CFG.key.startsWith('eyJ'))h.Authorization='Bearer '+CFG.key;
+  const r=await fetch(CFG.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args)});
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok)throw new Error((j&&j.message)||'서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요');
+  return j;
+}
+
+/* ---------- 참가자: 대기실 · 동기화 ---------- */
+let G=null,offset=0,pollT=null,netBad=false;
+function resetLocal(keepJoin){S={solved:{},photos:{},tries:{},failed:{},done:false,round:S.round,name:S.name||'',joined:keepJoin?S.joined:false,result:null,synced:0};showAll=false}
+async function poll(){
+  clearTimeout(pollT);
+  if(location.hash==='#admin'){pollT=setTimeout(poll,4000);return}
+  try{applyState(await rpc('fg_state'));netBad=false}catch(e){netBad=true;renderLobby()}
+  pollT=setTimeout(poll,!RACE?15000:(G&&G.status==='playing'&&S.joined)?8000:2500);
+}
+function applyState(st){
+  if(!st)return;G=st;offset=Date.parse(st.now)-Date.now();
+  setMode(st.mode==='race');
+  if(!RACE){renderLobby();tick();return}
+  if(S.round!==st.round){const had=S.round!=null;resetLocal(false);S.round=st.round;save();renderAll();go('map');closeSheet();if(had)toast('운영진이 새 게임을 준비했어요')}
+  if(S.joined&&st.status==='playing'){if((S.synced||0)<solvedN())syncSolve();if(S.done&&!S.result)sendFinish()}
+  renderLobby();tick();
+}
+function setMode(r){
+  if(r===RACE)return;
+  save();RACE=r;KEY=r?'pole2-flag-race-v1':'pole2-flag-v1';
+  let n=null;try{n=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  S=Object.assign({solved:{},photos:{},tries:{},failed:{},done:false,round:null,name:'',joined:false,result:null,synced:0},n||{});
+  document.body.classList.toggle('live',r);showAll=false;closeSheet();$('lobby').dataset.mode='';renderAll();go('map');
+  if(r)toast('순위 대회가 열렸어요! 이름을 적고 기다려 주세요');
+}
+function syncSolve(){if(!RACE)return;const n=solvedN();rpc('fg_solve',{p_token:TOKEN,p_solved:n}).then(()=>{if(n>(S.synced||0)){S.synced=n;save()}}).catch(()=>{})}
+function sendFinish(){if(!RACE)return;rpc('fg_finish',{p_token:TOKEN}).then(r=>{if(r&&r.ok){S.result={rank:r.rank,seconds:r.seconds};save();renderFinal();tick()}}).catch(()=>{})}
+const twoFlags=(w)=>`<svg class="px bob" width="${w}" height="${w*2/3}" viewBox="0 0 24 16" aria-hidden="true"><g>${flag('#410A85')}</g><g transform="translate(9 0)">${flag('#FFD23F')}</g></svg>`;
+function renderLobby(){
+  const L=$('lobby'),open=RACE&&(!S.joined||!G||G.status!=='playing');
+  L.hidden=!open;if(!open){L.dataset.mode='';return}
+  const mode=!G?(netBad?'err':'load'):(!S.joined?'join':'wait');
+  if(L.dataset.mode===mode){const c=$('lcount');if(c)c.textContent=G.players;return}
+  L.dataset.mode=mode;
+  const demo=LIVE?'':`<p class="note demo">연습 모드예요. 이 브라우저 안에서만 돌아가요.<br>운영진 화면은 주소 끝에 #admin을 붙이면 열려요. (비밀번호 0000)</p>`;
+  if(mode==='load'||mode==='err'){L.innerHTML=`<div class="lob">${twoFlags(120)}<p>${mode==='err'?'서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요. 자동으로 다시 시도해요.':'불러오는 중이에요…'}</p></div>`;return}
+  if(mode==='join'){L.innerHTML=`<div class="lob">${twoFlags(150)}<h2>깃발 원정대</h2>
+    <p>${G.status==='playing'?'게임이 이미 시작됐어요! 이름을 적으면 바로 참가해요.':'이름을 적고 기다려 주세요. 운영진이 시작하면 다 같이 출발해요!'}</p>
+    <form id="jf"><label for="jname" class="sr">이름</label><input class="input" id="jname" maxlength="20" autocomplete="off" placeholder="이름 (예: 김폴투)" value="${esc(S.name)}">
+    <button class="btn">참가하기</button></form><div class="msg bad" id="jmsg" role="status"></div>${demo}</div>`;return}
+  L.innerHTML=`<div class="lob">${twoFlags(150)}<h2>${esc(S.name)}님, 준비 완료!</h2><p>운영진이 시작하면 바로 열려요.<br>이 화면을 켜 두고 기다려 주세요.</p>
+    <div class="cnt"><b id="lcount">${G.players}</b>명 대기 중</div><button type="button" class="btn ghost" data-rename>이름 바꾸기</button>${demo}</div>`;
+}
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='jf')return;e.preventDefault();
+  const n=$('jname').value.trim(),b=e.target.querySelector('button');if(!n){$('jmsg').textContent='이름을 입력해 주세요';return}
+  b.disabled=true;
+  try{const st=await rpc('fg_join',{p_token:TOKEN,p_name:n});S.name=n;S.joined=true;save();$('lobby').dataset.mode='';applyState(st);poll()}
+  catch(err){$('jmsg').textContent=err.message;b.disabled=false}
+});
+function tick(){
+  const t=$('timer');if(!t)return;
+  if(!RACE||!G||G.status!=='playing'||!S.joined||!G.started_at){t.hidden=true;return}
+  t.hidden=false;t.textContent=fmt(S.result?S.result.seconds:(Date.now()+offset-Date.parse(G.started_at))/1000);t.classList.toggle('fin',!!S.result);
+}
+setInterval(tick,1000);
+
+/* ---------- 운영진 화면 (#admin) ---------- */
+let PIN=null,boardT=null,B=null;try{PIN=sessionStorage.getItem('pole2-pin')}catch(e){}
+function route(){
+  const a=location.hash==='#admin';$('admin').hidden=!a;document.querySelector('.app').hidden=a;
+  clearTimeout(boardT);if(a){adminRender();if(PIN)loadBoard()}else{renderLobby();poll()}
+}
+async function loadBoard(){
+  clearTimeout(boardT);if(location.hash!=='#admin'||!PIN)return;
+  try{B=await rpc('fg_admin_board',{p_pin:PIN});adminRender()}
+  catch(e){if(/비밀번호/.test(e.message)){PIN=null;try{sessionStorage.removeItem('pole2-pin')}catch(x){}adminRender()}else{const m=$('amsg');if(m)m.textContent=e.message}}
+  boardT=setTimeout(loadBoard,2000);
+}
+function adminRender(){
+  const A=$('admin');
+  if(!PIN){A.innerHTML=`<div class="adm narrow">${twoFlags(120)}<h1>운영진 화면</h1><p class="note">운영진 비밀번호를 입력해 주세요.</p>
+    <form id="pf"><label for="pin" class="sr">비밀번호</label><input class="input" id="pin" type="password" autocomplete="off" placeholder="비밀번호"><button class="btn">들어가기</button></form>
+    <div class="msg bad" id="pmsg" role="status"></div>${LIVE?'':'<p class="note">연습 모드 비밀번호는 0000이에요.</p>'}<p class="note"><a href="#">← 게임 화면으로</a></p></div>`;return}
+  if(!B){A.innerHTML=`<div class="adm narrow"><p>불러오는 중이에요…</p></div>`;return}
+  const st=B.state,ps=B.players,play=st.status==='playing',fin=ps.filter(p=>p.finished_at).length;
+  const url=location.href.split('#')[0], race=st.mode==='race';
+  A.innerHTML=`<div class="adm">
+    <header class="ah">${twoFlags(54)}<div><h1>깃발 원정대 운영진</h1><small>${st.round}번째 게임 · ${LIVE?'실시간':'연습 모드'}</small></div>
+      <span class="state ${play||!race?'on':''}">${!race?'언제든 열림':play?'진행 중':'대기 중'}</span></header>
+    <div class="modes" role="group" aria-label="게임 방식"><button type="button" data-mode="free" aria-pressed="${!race}">자유 모드<small>언제든 · 순위 없음</small></button><button type="button" data-mode="race" aria-pressed="${race}">순위 대회<small>대기실 · 일괄 시작</small></button></div>
+    ${!race?`<p class="empty">지금은 <b>자유 모드</b>예요. 누구나 언제든 게임을 할 수 있고, 순위는 기록하지 않아요.<br>대회를 하려면 위에서 <b>순위 대회</b>를 눌러 주세요. 참가자 화면이 모두 대기실로 바뀌어요.</p>
+    <p class="note">게임 주소: ${esc(url)}</p>`:''}
+    <div class="race" ${race?'':'hidden'}>
+    <div class="kp"><div><small>참가자</small><b>${ps.length}</b></div><div><small>완주</small><b>${fin}</b></div><div><small>경과 시간</small><b id="atimer">${play?'':'--:--'}</b></div></div>
+    <div class="acts"><button type="button" class="btn" data-start ${play?'disabled':''}>${play?'게임 진행 중':'일괄 시작'}</button>
+      <button type="button" class="btn ghost" data-newround>새 게임 준비</button></div>
+    <div class="msg bad" id="amsg" role="status"></div>
+    <h2>실시간 순위</h2>
+    ${ps.length?`<ol class="board">${ps.map((p,i)=>`<li class="${p.finished_at?'done':''} ${i<3&&p.finished_at?'top'+(i+1):''}">
+      <span class="rk">${i+1}</span><span class="nm">${esc(p.name)}</span>
+      <span class="pg"><i><b style="width:${p.solved/12*100}%"></b></i><em>${p.solved}/12</em></span>
+      <span class="tm">${p.finished_at?fmt(p.seconds):(play?'진행 중':'대기')}</span></li>`).join('')}</ol>`
+      :`<p class="empty">아직 참가자가 없어요. 참가자들에게 게임 주소를 보내 주세요.</p>`}
+    <p class="note">게임 주소: ${esc(url)}<br>대회가 끝나면 위에서 <b>자유 모드</b>로 돌려 두세요. 누구나 다시 언제든 할 수 있어요.<br>완주한 사람은 기록 순, 나머지는 푼 깃발 수 순으로 보여요. 2초마다 새로고침돼요.</p>
+    </div>
+    <p class="note"><button type="button" class="linkbtn" data-logout>운영진 화면 나가기</button></p></div>`;
+  adminTick();
+}
+function adminTick(){const t=$('atimer');if(t&&B&&B.state.status==='playing'&&B.state.started_at){const off=Date.parse(B.state.now)-Date.now();t.textContent=fmt((Date.now()+off-Date.parse(B.state.started_at))/1000)}}
+setInterval(adminTick,1000);
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='pf')return;e.preventDefault();const v=$('pin').value;
+  try{if(await rpc('fg_admin_ok',{p_pin:v})){PIN=v;try{sessionStorage.setItem('pole2-pin',v)}catch(x){}B=null;adminRender();loadBoard()}else $('pmsg').textContent='비밀번호가 맞지 않아요'}
+  catch(err){$('pmsg').textContent=err.message}
+});
+function arm(t,label,go){
+  if(t.dataset.arm){delete t.dataset.arm;go();return}
+  t.dataset.label=t.textContent;t.dataset.arm=1;t.textContent=label;setTimeout(()=>{if(t.dataset.arm){delete t.dataset.arm;t.textContent=t.dataset.label}},4000);
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if('rename' in t.dataset){S.joined=false;save();$('lobby').dataset.mode='';renderLobby()}
+  else if('start' in t.dataset)arm(t,'한 번 더 누르면 모두 시작해요!',async()=>{clearTimeout(boardT);try{await rpc('fg_admin_start',{p_pin:PIN});toast('게임을 시작했어요!')}catch(err){$('amsg').textContent=err.message}loadBoard()});
+  else if('newround' in t.dataset)arm(t,'한 번 더 누르면 순위가 비워지고 모두 대기실로 가요',async()=>{clearTimeout(boardT);try{await rpc('fg_admin_reset',{p_pin:PIN});toast('새 게임을 준비했어요')}catch(err){$('amsg').textContent=err.message}loadBoard()});
+  else if(t.dataset.mode&&PIN){const m=t.dataset.mode;if(B&&B.state.mode===m)return;
+    arm(t,m==='race'?'한 번 더 누르면 모두 대기실로 가요':'한 번 더 누르면 대회를 끝내요',async()=>{clearTimeout(boardT);try{await rpc('fg_admin_mode',{p_pin:PIN,p_mode:m});toast(m==='race'?'순위 대회로 바꿨어요':'자유 모드로 바꿨어요')}catch(err){$('amsg').textContent=err.message}loadBoard()})}
+  else if('logout' in t.dataset){PIN=null;B=null;try{sessionStorage.removeItem('pole2-pin')}catch(x){}adminRender()}
+});
+addEventListener('hashchange',route);
+addEventListener('storage',e=>{if(!LIVE&&e.key===DK){if(location.hash==='#admin')loadBoard();else poll()}});
+
+renderAll();route();
 }
 </script>
 </body>
